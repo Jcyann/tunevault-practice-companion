@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TuneVault Practice Companion</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Source+Sans+3:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --wood-dark: #2d1810;
+            --wood-medium: #5c3a21;
+            --wood-light: #8b5a2b;
+            --parchment: #f4efe4;
+            --parchment-dark: #e8dfd0;
+            --ink: #1a1a1a;
+            --gold: #c9a227;
+            --green-success: #4a7c59;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Source Sans 3', sans-serif;
+            background: var(--parchment);
+            color: var(--ink);
+            min-height: 100vh;
+            background-image: 
+                radial-gradient(ellipse at top, rgba(139,90,43,0.1) 0%, transparent 50%),
+                linear-gradient(180deg, var(--parchment) 0%, var(--parchment-dark) 100%);
+        }
+        
+        .container {
+            max-width: 700px;
+            margin: 0 auto;
+            padding: 2rem 1.5rem;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+        
+        .logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--wood-dark);
+            letter-spacing: -0.02em;
+        }
+        
+        .logo span {
+            color: var(--gold);
+        }
+        
+        .tagline {
+            color: var(--wood-medium);
+            font-size: 1.1rem;
+            margin-top: 0.5rem;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: 
+                0 4px 20px rgba(45,24,16,0.08),
+                0 1px 3px rgba(45,24,16,0.04);
+            margin-bottom: 1.5rem;
+        }
+        
+        .card-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.4rem;
+            color: var(--wood-dark);
+            margin-bottom: 1.25rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .filters {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .filter-group label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--wood-medium);
+            margin-bottom: 0.4rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        
+        .filter-group select {
+            width: 100%;
+            padding: 0.6rem 0.8rem;
+            border: 2px solid var(--parchment-dark);
+            border-radius: 8px;
+            font-size: 1rem;
+            font-family: inherit;
+            background: white;
+            cursor: pointer;
+            transition: border-color 0.2s;
+        }
+        
+        .filter-group select:focus {
+            outline: none;
+            border-color: var(--gold);
+        }
+        
+        .generate-btn {
+            width: 100%;
+            padding: 1rem 2rem;
+            background: linear-gradient(135deg, var(--wood-medium) 0%, var(--wood-dark) 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.15rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.15s, box-shadow 0.15s;
+            font-family: inherit;
+        }
+        
+        .generate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(45,24,16,0.2);
+        }
+        
+        .generate-btn:active {
+            transform: translateY(0);
+        }
+        
+        .tune-display {
+            text-align: center;
+            padding: 2rem 0;
+        }
+        
+        .tune-name {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            color: var(--wood-dark);
+            margin-bottom: 0.75rem;
+        }
+        
+        .tune-meta {
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+            margin-bottom: 1.5rem;
+        }
+        
+        .tune-tag {
+            background: var(--parchment);
+            padding: 0.4rem 1rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            color: var(--wood-medium);
+        }
+        
+        .tune-link {
+            display: inline-block;
+            color: var(--gold);
+            text-decoration: none;
+            font-weight: 600;
+            border-bottom: 2px solid transparent;
+            transition: border-color 0.2s;
+        }
+        
+        .tune-link:hover {
+            border-color: var(--gold);
+        }
+        
+        .timer-section {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+        
+        .timer-display {
+            font-family: 'Source Sans 3', sans-serif;
+            font-size: 3rem;
+            font-weight: 300;
+            color: var(--wood-dark);
+            min-width: 140px;
+            text-align: center;
+        }
+        
+        .timer-btn {
+            padding: 0.7rem 1.4rem;
+            border: 2px solid var(--wood-medium);
+            background: transparent;
+            color: var(--wood-medium);
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+        
+        .timer-btn:hover {
+            background: var(--wood-medium);
+            color: white;
+        }
+        
+        .timer-btn.active {
+            background: var(--green-success);
+            border-color: var(--green-success);
+            color: white;
+        }
+        
+        .timer-presets {
+            display: flex;
+            gap: 0.5rem;
+            justify-content: center;
+            margin-top: 1rem;
+        }
+        
+        .preset-btn {
+            padding: 0.4rem 0.8rem;
+            background: var(--parchment);
+            border: none;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: background 0.2s;
+            font-family: inherit;
+        }
+        
+        .preset-btn:hover {
+            background: var(--parchment-dark);
+        }
+        
+        .cta-section {
+            text-align: center;
+            padding: 1.5rem;
+            background: linear-gradient(135deg, rgba(201,162,39,0.1) 0%, rgba(139,90,43,0.1) 100%);
+            border-radius: 10px;
+            margin-top: 1rem;
+        }
+        
+        .cta-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.2rem;
+            color: var(--wood-dark);
+            margin-bottom: 0.5rem;
+        }
+        
+        .cta-text {
+            color: var(--wood-medium);
+            margin-bottom: 1rem;
+            font-size: 0.95rem;
+        }
+        
+        .cta-btn {
+            display: inline-block;
+            padding: 0.8rem 1.5rem;
+            background: var(--gold);
+            color: var(--wood-dark);
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .cta-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(201,162,39,0.3);
+        }
+        
+        footer {
+            text-align: center;
+            padding: 2rem 0;
+            color: var(--wood-light);
+            font-size: 0.85rem;
+        }
+        
+        footer a {
+            color: var(--wood-medium);
+            text-decoration: none;
+        }
+        
+        footer a:hover {
+            text-decoration: underline;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 2rem;
+            color: var(--wood-light);
+        }
+        
+        .empty-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">Tune<span>Vault</span> 🎻</div>
+            <p class="tagline">Practice Companion</p>
+        </header>
+        
+        <div class="card">
+            <h2 class="card-title">🎲 Random Tune Generator</h2>
+            <div class="filters">
+                <div class="filter-group">
+                    <label>Key</label>
+                    <select id="keyFilter">
+                        <option value="">Any Key</option>
+                        <option value="G">G</option>
+                        <option value="D">D</option>
+                        <option value="A">A</option>
+                        <option value="C">C</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Tuning</label>
+                    <select id="tuningFilter">
+                        <option value="">Any Tuning</option>
+                        <option value="Standard">Standard</option>
+                        <option value="Cross">Cross</option>
+                        <option value="Capo">Capo</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Difficulty</label>
+                    <select id="difficultyFilter">
+                        <option value="">Any Level</option>
+                        <option value="Beginner">Beginner</option>
+                        <option value="Intermediate">Intermediate</option>
+                        <option value="Advanced">Advanced</option>
+                    </select>
+                </div>
+            </div>
+            <button class="generate-btn" onclick="generateTune()">Generate Tune</button>
+            
+            <div id="tuneResult" class="tune-display" style="display: none;">
+                <div class="tune-name" id="tuneName"></div>
+                <div class="tune-meta">
+                    <span class="tune-tag" id="tuneKey"></span>
+                    <span class="tune-tag" id="tuneTuning"></span>
+                    <span class="tune-tag" id="tuneDifficulty"></span>
+                </div>
+                <a href="#" class="tune-link" id="tuneLink" target="_blank">Listen on TuneVault →</a>
+            </div>
+            
+            <div id="emptyState" class="empty-state">
+                <div class="empty-icon">🎵</div>
+                <p>Hit the button to discover a new tune!</p>
+            </div>
+        </div>
+        
+        <div class="card">
+            <h2 class="card-title">⏱️ Practice Timer</h2>
+            <div class="timer-section">
+                <div class="timer-display" id="timerDisplay">15:00</div>
+                <div>
+                    <button class="timer-btn" id="startBtn" onclick="toggleTimer()">Start</button>
+                    <button class="timer-btn" onclick="resetTimer()">Reset</button>
+                </div>
+            </div>
+            <div class="timer-presets">
+                <button class="preset-btn" onclick="setPreset(15)">15 min</button>
+                <button class="preset-btn" onclick="setPreset(30)">30 min</button>
+                <button class="preset-btn" onclick="setPreset(45)">45 min</button>
+                <button class="preset-btn" onclick="setPreset(60)">60 min</button>
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="cta-section">
+                <h3 class="cta-title">Want personalized lessons?</h3>
+                <p class="cta-text">Jason teaches old time fiddle, guitar, and banjo. Get custom practice plans tailored to your skill level.</p>
+                <a href="https://tunevault.org" class="cta-btn">Book a Lesson →</a>
+            </div>
+        </div>
+        
+        <footer>
+            <p>Part of <a href="https://tunevault.org">TuneVault — Old-Time Fiddle Treasury</a></p>
+            <p>1000+ tunes, audio & video tutorials</p>
+        </footer>
+    </div>
+    
+    <script>
+        const tunes = [
+            // Beginner tunes
+            { name: "Old Joe Clark", key: "A", tuning: "Standard", difficulty: "Beginner" },
+            { name: "Cripple Creek", key: "G", tuning: "Standard", difficulty: "Beginner" },
+            { name: "Angeline the Baker", key: "D", tuning: "Standard", difficulty: "Beginner" },
+            { name: "Arkansas Traveler", key: "D", tuning: "Standard", difficulty: "Beginner" },
+            { name: "Turkey in the Straw", key: "G", tuning: "Standard", difficulty: "Beginner" },
+            { name: "Sally Ann", key: "G", tuning: "Standard", difficulty: "Beginner" },
+            { name: "Birdie", key: "D", tuning: "Standard", difficulty: "Beginner" },
+            { name: "Tom Dooley", key: "A", tuning: "Standard", difficulty: "Beginner" },
+            { name: "Shady Grove", key: "D", tuning: "Standard", difficulty: "Beginner" },
+            { name: "Old Country Road", key: "G", tuning: "Standard", difficulty: "Beginner" },
+            { name: "I Ride an Old Paint", key: "G", tuning: "Standard", difficulty: "Beginner" },
+            { name: "Black-Eyed Susie", key: "G", tuning: "Standard", difficulty: "Beginner" },
+            { name: "Little Maggie", key: "G", tuning: "Standard", difficulty: "Beginner" },
+            { name: "Rankin Tank", key: "D", tuning: "Standard", difficulty: "Beginner" },
+            { name: "The Cuckoo", key: "D", tuning: "Standard", difficulty: "Beginner" },
+            { name: "John Henry", key: "D", tuning: "Standard", difficulty: "Beginner" },
+            { name: "Oh! Susanna", key: "G", tuning: "Standard", difficulty: "Beginner" },
+            { name: "Camptown Races", key: "G", tuning: "Standard", difficulty: "Beginner" },
+            { name: "Amazing Grace", key: "G", tuning: "Standard", difficulty: "Beginner" },
+            { name: "Will the Circle Be Unbroken", key: "G", tuning: "Standard", difficulty: "Beginner" },
+            { name: "Old Home Place", key: "G", tuning: "Standard", difficulty: "Beginner" },
+            
+            // Intermediate tunes
+            { name: "Leather Breeches", key: "D", tuning: "Standard", difficulty: "Intermediate" },
+            { name: "Sugar Hill", key: "G", tuning: "Standard", difficulty: "Intermediate" },
+            { name: "Bonaparte's Retreat", key: "D", tuning: "Standard", difficulty: "Intermediate" },
+            { name: "Cluck Old Hen", key: "A", tuning: "Standard", difficulty: "Intermediate" },
+            { name: "June Apple", key: "A", tuning: "Standard", difficulty: "Intermediate" },
+            { name: "Old Time Kokomo", key: "G", tuning: "Cross", difficulty: "Intermediate" },
+            { name: "Horace", key: "D", tuning: "Standard", difficulty: "Intermediate" },
+            { name: "Big Scioty", key: "D", tuning: "Standard", difficulty: "Intermediate" },
+            { name: "Lady of the Lake", key: "D", tuning: "Standard", difficulty: "Intermediate" },
+            { name: "Temperance Reel", key: "D", tuning: "Standard", difficulty: "Intermediate" },
+            { name: "Flowers of Edinburgh", key: "G", tuning: "Standard", difficulty: "Intermediate" },
+            { name: "St. Anne's Reel", key: "D", tuning: "Standard", difficulty: "Intermediate" },
+            { name: "Crannell", key: "D", tuning: "Standard", difficulty: "Intermediate" },
+            { name: "Rocky Mountain", key: "D", tuning: "Standard", difficulty: "Intermediate" },
+            { name: "Ducks on the Millpond", key: "G", tuning: "Standard", difficulty: "Intermediate" },
+            { name: "Over the Waterfall", key: "D", tuning: "Standard", difficulty: "Intermediate" },
+            { name: "Durang's Hornpipe", key: "D", tuning: "Standard", difficulty: "Intermediate" },
+            { name: "Fisher's Hornpipe", key: "D", tuning: "Standard", difficulty: "Intermediate" },
+            { name: "Arkansas Traveler", key: "D", tuning: "Standard", difficulty: "Intermediate" },
+            { name: "Mississippi Sawyer", key: "D", tuning: "Standard", difficulty: "Intermediate" },
+            { name: "Kitchen Girl", key: "D", tuning: "Standard", difficulty: "Intermediate" },
+            { name: "Chickens", key: "D", tuning: "Standard", difficulty: "Intermediate" },
+            { name: "Old Two-Step", key: "A", tuning: "Standard", difficulty: "Intermediate" },
+            { name: "Niagara Falls", key: "D", tuning: "Standard", difficulty: "Intermediate" },
+            { name: "Gray Eagle", key: "G", tuning: "Standard", difficulty: "Intermediate" },
+            { name: "Babcock", key: "D", tuning: "Standard", difficulty: "Intermediate" },
+            { name: "Road to Boston", key: "D", tuning: "Standard", difficulty: "Intermediate" },
+            { name: "St. Patrick's Day in the Morning", key: "G", tuning: "Standard", difficulty: "Intermediate" },
+            { name: "Phase Jackie", key: "G", tuning: "Standard", difficulty: "Intermediate" },
+            { name: "Molly and I", key: "G", tuning: "Standard", difficulty: "Intermediate" },
+            { name: "Searson", key: "D", tuning: "Standard", difficulty: "Intermediate" },
+            
+            // Advanced tunes
+            { name: "Wheel Hoss", key: "A", tuning: "Capo", difficulty: "Advanced" },
+            { name: "Lost Indian", key: "D", tuning: "Cross", difficulty: "Advanced" },
+            { name: "Ragtime Annie", key: "G", tuning: "Standard", difficulty: "Advanced" },
+            { name: "Shooting Creek", key: "A", tuning: "Cross", difficulty: "Advanced" },
+            { name: "Homegrown", key: "G", tuning: "Capo", difficulty: "Advanced" },
+            { name: "Fishtail", key: "D", tuning: "Cross", difficulty: "Advanced" },
+            { name: "Quarter Taps", key: "A", tuning: "Cross", difficulty: "Advanced" },
+            { name: "Dusty", key: "D", tuning: "Cross", difficulty: "Advanced" },
+            { name: "Miller's Daughter", key: "A", tuning: "Capo", difficulty: "Advanced" },
+            { name: "Red-Haired Boy", key: "A", tuning: "Standard", difficulty: "Advanced" },
+            { name: "Midnight Ramble", key: "A", tuning: "Standard", difficulty: "Advanced" },
+            { name: "Eighth of January", key: "D", tuning: "Standard", difficulty: "Advanced" },
+            { name: "Hawaiian War", key: "A", tuning: "Capo", difficulty: "Advanced" },
+            { name: "Piney Woods Girl", key: "A", tuning: "Standard", difficulty: "Advanced" },
+            { name: "Pretty Little Dog", key: "A", tuning: "Standard", difficulty: "Advanced" },
+            { name: "Sandy River Belle", key: "A", tuning: "Standard", difficulty: "Advanced" },
+            { name: "Camp Chase", key: "D", tuning: "Cross", difficulty: "Advanced" },
+            { name: "Floyd's Huckleberry", key: "D", tuning: "Cross", difficulty: "Advanced" },
+            { name: "Hollering Woman", key: "D", tuning: "Cross", difficulty: "Advanced" },
+            { name: "Ida Red", key: "D", tuning: "Cross", difficulty: "Advanced" },
+            { name: "Jim Crack Corn", key: "A", tuning: "Capo", difficulty: "Advanced" },
+            { name: "Kickin' Mule", key: "A", tuning: "Standard", difficulty: "Advanced" },
+            { name: "Liza Jane", key: "A", tuning: "Standard", difficulty: "Advanced" },
+            { name: "Log Cabin", key: "A", tuning: "Standard", difficulty: "Advanced" },
+            { name: "Maine Coalition", key: "A", tuning: "Standard", difficulty: "Advanced" },
+            { name: "Man of Constant Sorrow", key: "A", tuning: "Standard", difficulty: "Advanced" },
+            { name: "My Home's Across in the Blue Ridge", key: "A", tuning: "Standard", difficulty: "Advanced" },
+            { name: "Natchez on the Hill", key: "A", tuning: "Standard", difficulty: "Advanced" },
+            { name: "New River Train", key: "A", tuning: "Standard", difficulty: "Advanced" },
+            { name: "Old Blue", key: "A", tuning: "Standard", difficulty: "Advanced" },
+            { name: "Pullin' the Brass", key: "D", tuning: "Standard", difficulty: "Advanced" },
+            { name: "Roustabout", key: "A", tuning: "Capo", difficulty: "Advanced" },
+            { name: "Sally in the Garden", key: "A", tuning: "Cross", difficulty: "Advanced" },
+            { name: "Shady Grove (Old)", key: "D", tuning: "Cross", difficulty: "Advanced" },
+            { name: "Smith's Reel", key: "D", tuning: "Standard", difficulty: "Advanced" },
+            { name: "Southwind", key: "A", tuning: "Standard", difficulty: "Advanced" },
+            { name: "Too Bad", key: "D", tuning: "Cross", difficulty: "Advanced" },
+            { name: "Wayfaring Stranger", key: "A", tuning: "Standard", difficulty: "Advanced" },
+            { name: "Whistling Rufus", key: "D", tuning: "Standard", difficulty: "Advanced" }
+        ];
+        
+        let timerInterval = null;
+        let timeLeft = 15 * 60;
+        let isRunning = false;
+        
+        function generateTune() {
+            const keyFilter = document.getElementById('keyFilter').value;
+            const tuningFilter = document.getElementById('tuningFilter').value;
+            const difficultyFilter = document.getElementById('difficultyFilter').value;
+            
+            let filtered = tunes;
+            if (keyFilter) filtered = filtered.filter(t => t.key === keyFilter);
+            if (tuningFilter) filtered = filtered.filter(t => t.tuning === tuningFilter);
+            if (difficultyFilter) filtered = filtered.filter(t => t.difficulty === difficultyFilter);
+            
+            if (filtered.length === 0) {
+                filtered = tunes;
+            }
+            
+            const tune = filtered[Math.floor(Math.random() * filtered.length)];
+            
+            document.getElementById('emptyState').style.display = 'none';
+            document.getElementById('tuneResult').style.display = 'block';
+            
+            document.getElementById('tuneName').textContent = tune.name;
+            document.getElementById('tuneKey').textContent = 'Key: ' + tune.key;
+            document.getElementById('tuneTuning').textContent = tune.tuning;
+            document.getElementById('tuneDifficulty').textContent = tune.difficulty;
+            
+            // Link to TuneVault with search query
+            const searchQuery = encodeURIComponent(tune.name);
+            document.getElementById('tuneLink').href = `https://tunevault.org/search?q=${searchQuery}`;
+        }
+        
+        function updateTimerDisplay() {
+            const mins = Math.floor(timeLeft / 60);
+            const secs = timeLeft % 60;
+            document.getElementById('timerDisplay').textContent = 
+                `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+        }
+        
+        function toggleTimer() {
+            const btn = document.getElementById('startBtn');
+            if (isRunning) {
+                clearInterval(timerInterval);
+                btn.textContent = 'Start';
+                btn.classList.remove('active');
+            } else {
+                timerInterval = setInterval(() => {
+                    if (timeLeft > 0) {
+                        timeLeft--;
+                        updateTimerDisplay();
+                    } else {
+                        clearInterval(timerInterval);
+                        isRunning = false;
+                        btn.textContent = 'Start';
+                        btn.classList.remove('active');
+                        // Play notification sound
+                        try {
+                            const audio = new AudioContext();
+                            const osc = audio.createOscillator();
+                            const gain = audio.createGain();
+                            osc.connect(gain);
+                            gain.connect(audio.destination);
+                            osc.frequency.value = 880;
+                            gain.gain.value = 0.1;
+                            osc.start();
+                            osc.stop(audio.currentTime + 0.3);
+                        } catch(e) {}
+                    }
+                }, 1000);
+                btn.textContent = 'Pause';
+                btn.classList.add('active');
+            }
+            isRunning = !isRunning;
+        }
+        
+        function resetTimer() {
+            clearInterval(timerInterval);
+            isRunning = false;
+            document.getElementById('startBtn').textContent = 'Start';
+            document.getElementById('startBtn').classList.remove('active');
+            timeLeft = 15 * 60;
+            updateTimerDisplay();
+        }
+        
+        function setPreset(minutes) {
+            resetTimer();
+            timeLeft = minutes * 60;
+            updateTimerDisplay();
+        }
+    </script>
+</body>
+</html>
